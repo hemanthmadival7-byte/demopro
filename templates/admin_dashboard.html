@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Grievance Management System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="dashboard-header">
+        <h2>Admin Dashboard</h2>
+    </div>
+    
+    <!-- Statistics Section -->
+    <div class="stats-section">
+        <h3>System Statistics</h3>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>Total Complaints</h4>
+                <span class="stat-number">{{ complaints|length }}</span>
+            </div>
+            <div class="stat-card">
+                <h4>Pending</h4>
+                <span class="stat-number">{{ stats.status.get('Pending', 0) }}</span>
+            </div>
+            <div class="stat-card">
+                <h4>In Progress</h4>
+                <span class="stat-number">{{ stats.status.get('In Progress', 0) }}</span>
+            </div>
+            <div class="stat-card">
+                <h4>Resolved</h4>
+                <span class="stat-number">{{ stats.status.get('Resolved', 0) }}</span>
+            </div>
+        </div>
+        
+        <div class="department-stats">
+            <h4>Complaints by Department</h4>
+            <div class="dept-stats-grid">
+                {% for dept, count in stats.departments.items() %}
+                    <div class="dept-stat">
+                        <span class="dept-name">{{ dept }}</span>
+                        <span class="dept-count">{{ count }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Officers Section -->
+    <div class="officers-section">
+        <h3>Department Officers</h3>
+        <div class="officers-grid">
+            {% for officer in officers %}
+                <div class="officer-card">
+                    <h4>{{ officer.username }}</h4>
+                    <p><strong>Department:</strong> {{ officer.department }}</p>
+                    <p><strong>Email:</strong> {{ officer.email }}</p>
+                    <p><strong>Joined:</strong> {{ officer.created_at.split(' ')[0] }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- All Complaints Section -->
+    <div class="complaints-section">
+        <h3>All Complaints</h3>
+        {% if complaints %}
+            <div class="table-container">
+                <table class="admin-complaints-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Category</th>
+                            <th>Department</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Location</th>
+                            <th>Created</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in complaints %}
+                            <tr>
+                                <td>{{ complaint.complaint_id }}</td>
+                                <td>{{ complaint.username }}</td>
+                                <td>{{ complaint.category }}</td>
+                                <td>{{ complaint.department }}</td>
+                                <td>
+                                    <span class="priority-badge priority-{{ complaint.priority.lower() }}">
+                                        {{ complaint.priority }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-{{ complaint.status.lower().replace(' ', '-') }}">
+                                        {{ complaint.status }}
+                                    </span>
+                                </td>
+                                <td>{{ complaint.location }}</td>
+                                <td>{{ complaint.created_at.split(' ')[0] }}</td>
+                                <td class="complaint-desc">
+                                    {{ complaint.text[:80] }}{% if complaint.text|length > 80 %}...{% endif %}
+                                    {% if complaint.image_path %}
+                                        <br><small>📷 Image</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No Complaints Yet</h3>
+                <p>No complaints have been submitted to the system yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

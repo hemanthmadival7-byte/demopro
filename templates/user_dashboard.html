@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard - Grievance Management System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="dashboard-header">
+        <h2>My Complaints</h2>
+        <a href="{{ url_for('submit_complaint') }}" class="btn btn-primary">Submit New Complaint</a>
+    </div>
+    
+    {% if complaints %}
+        <div class="complaints-grid">
+            {% for complaint in complaints %}
+                <div class="complaint-card">
+                    <div class="complaint-header">
+                        <h3>{{ complaint.complaint_id }}</h3>
+                        <span class="status-badge status-{{ complaint.status.lower().replace(' ', '-') }}">
+                            {{ complaint.status }}
+                        </span>
+                    </div>
+                    
+                    <div class="complaint-details">
+                        <p><strong>Category:</strong> {{ complaint.category }}</p>
+                        <p><strong>Department:</strong> {{ complaint.department }}</p>
+                        <p><strong>Priority:</strong> 
+                            <span class="priority-badge priority-{{ complaint.priority.lower() }}">
+                                {{ complaint.priority }}
+                            </span>
+                        </p>
+                        <p><strong>Location:</strong> {{ complaint.location }}</p>
+                        <p><strong>Estimated Resolution:</strong> {{ complaint.predicted_resolution_days }} days</p>
+                    </div>
+                    
+                    <div class="complaint-text">
+                        <p><strong>Description:</strong></p>
+                        <p>{{ complaint.text[:200] }}{% if complaint.text|length > 200 %}...{% endif %}</p>
+                    </div>
+                    
+                    {% if complaint.image_path %}
+                        <div class="complaint-image">
+                            <img src="{{ url_for('static', filename=complaint.image_path.replace('static/', '')) }}" 
+                                 alt="Complaint Image" class="complaint-img">
+                        </div>
+                    {% endif %}
+                    
+                    <div class="complaint-footer">
+                        <small>Submitted: {{ complaint.created_at }}</small>
+                        {% if complaint.updated_at != complaint.created_at %}
+                            <small>Updated: {{ complaint.updated_at }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No Complaints Yet</h3>
+            <p>You haven't submitted any complaints yet.</p>
+            <a href="{{ url_for('submit_complaint') }}" class="btn btn-primary">Submit Your First Complaint</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Grievance Management System{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1>Grievance Management System</h1>
+        <p>Submit and track your complaints with AI-powered classification and automated department assignment.</p>
+        
+        {% if not session.user_id %}
+            <div class="hero-buttons">
+                <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started</a>
+                <a href="{{ url_for('login') }}" class="btn btn-secondary">Login</a>
+            </div>
+        {% else %}
+            <div class="hero-buttons">
+                {% if session.role == 'user' %}
+                    <a href="{{ url_for('submit_complaint') }}" class="btn btn-primary">Submit Complaint</a>
+                    <a href="{{ url_for('user_dashboard') }}" class="btn btn-secondary">View Dashboard</a>
+                {% elif session.role == 'officer' %}
+                    <a href="{{ url_for('officer_dashboard') }}" class="btn btn-primary">Officer Dashboard</a>
+                {% elif session.role == 'admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary">Admin Dashboard</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="features-section">
+    <div class="container">
+        <h2>How It Works</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>1. Submit Complaint</h3>
+                <p>Describe your grievance with location details and optional image upload.</p>
+            </div>
+            <div class="feature-card">
+                <h3>2. AI Classification</h3>
+                <p>Our AI automatically categorizes your complaint and assigns it to the right department.</p>
+            </div>
+            <div class="feature-card">
+                <h3>3. Track Progress</h3>
+                <p>Monitor your complaint status and get updates from assigned officers.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="categories-section">
+    <div class="container">
+        <h2>Complaint Categories</h2>
+        <div class="categories-grid">
+            <div class="category-card">
+                <h4>Water</h4>
+                <p>Water supply, leakage, quality issues</p>
+            </div>
+            <div class="category-card">
+                <h4>Electricity</h4>
+                <p>Power cuts, meter issues, connections</p>
+            </div>
+            <div class="category-card">
+                <h4>Road</h4>
+                <p>Potholes, traffic signals, maintenance</p>
+            </div>
+            <div class="category-card">
+                <h4>Sanitation</h4>
+                <p>Garbage collection, cleanliness, hygiene</p>
+            </div>
+            <div class="category-card">
+                <h4>Transport</h4>
+                <p>Public transport, routes, schedules</p>
+            </div>
+            <div class="category-card">
+                <h4>Safety</h4>
+                <p>Security, crime, emergency services</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

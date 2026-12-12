@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Officer Dashboard - Grievance Management System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="dashboard-header">
+        <h2>{{ session.department }} Department - Officer Dashboard</h2>
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <h4>Total Complaints</h4>
+                <span class="stat-number">{{ complaints|length }}</span>
+            </div>
+            <div class="stat-card">
+                <h4>Pending</h4>
+                <span class="stat-number">{{ complaints|selectattr('status', 'equalto', 'Pending')|list|length }}</span>
+            </div>
+            <div class="stat-card">
+                <h4>In Progress</h4>
+                <span class="stat-number">{{ complaints|selectattr('status', 'equalto', 'In Progress')|list|length }}</span>
+            </div>
+            <div class="stat-card">
+                <h4>Resolved</h4>
+                <span class="stat-number">{{ complaints|selectattr('status', 'equalto', 'Resolved')|list|length }}</span>
+            </div>
+        </div>
+    </div>
+    
+    {% if complaints %}
+        <div class="complaints-table-container">
+            <table class="complaints-table">
+                <thead>
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Description</th>
+                        <th>Location</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for complaint in complaints %}
+                        <tr>
+                            <td>{{ complaint.complaint_id }}</td>
+                            <td class="complaint-desc">
+                                {{ complaint.text[:100] }}{% if complaint.text|length > 100 %}...{% endif %}
+                                {% if complaint.image_path %}
+                                    <br><small>📷 Image attached</small>
+                                {% endif %}
+                            </td>
+                            <td>{{ complaint.location }}</td>
+                            <td>
+                                <span class="priority-badge priority-{{ complaint.priority.lower() }}">
+                                    {{ complaint.priority }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ complaint.status.lower().replace(' ', '-') }}">
+                                    {{ complaint.status }}
+                                </span>
+                            </td>
+                            <td>{{ complaint.created_at.split(' ')[0] }}</td>
+                            <td>
+                                <button class="btn btn-small" onclick="openUpdateModal('{{ complaint.complaint_id }}', '{{ complaint.status }}')">
+                                    Update Status
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No Complaints Assigned</h3>
+            <p>No complaints have been assigned to the {{ session.department }} department yet.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Update Status Modal -->
+<div id="updateModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeUpdateModal()">&times;</span>
+        <h3>Update Complaint Status</h3>
+        <form id="updateForm" method="POST">
+            <div class="form-group">
+                <label for="status">New Status:</label>
+                <select id="status" name="status" required>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="remarks">Remarks (Optional):</label>
+                <textarea id="remarks" name="remarks" rows="3" 
+                    placeholder="Add any comments or updates about this complaint..."></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Status</button>
+                <button type="button" class="btn btn-secondary" onclick="closeUpdateModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openUpdateModal(complaintId, currentStatus) {
+    document.getElementById('updateModal').style.display = 'block';
+    document.getElementById('updateForm').action = '/update_status/' + complaintId;
+    document.getElementById('status').value = currentStatus;
+}
+
+function closeUpdateModal() {
+    document.getElementById('updateModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('updateModal');
+    if (event.target == modal) {
+        modal.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}
